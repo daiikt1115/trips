@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 只執行這個網站自己的程式：就算有人在行程裡塞惡意連結或程式碼也不會執行 -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#5b7f95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的旅程">
+<title>我的旅程</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+
+<nav class="tabbar hidden">
+  <a href="#home" data-tab="home"><span>⌂</span>首頁</a>
+  <a href="#plan" data-tab="plan"><span>☰</span>行程</a>
+  <a href="#shop" data-tab="shop"><span>☑</span>購物</a>
+  <a href="#money" data-tab="money"><span id="tab-cur">$</span>花費</a>
+  <a href="#more" data-tab="more"><span>⋯</span>更多</a>
+</nav>
+
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="merge.js"></script>
+<script src="trips.js"></script>
+<script src="settings.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
