@@ -831,7 +831,9 @@ function foodPage() {
 }
 
 // ---------- 花費（個人記帳）----------
-const CATS = ['餐飲', '交通', '購物', '門票', '住宿', '其他'];
+const CATS = ['餐飲', '交通', '伴手禮', '物品', '門票', '住宿', '其他'];
+// 以前記的「購物」等舊類別也要算進統計，排在後面
+const catsOf = list => [...new Set([...CATS, ...list.map(e => e.cat).filter(Boolean)])];
 // 每筆記：amount（輸入金額）、cur（幣別代碼）、rate（當下匯率）、local（換算後的當地幣別金額）
 const expPay = e => e.pay === 'card' ? 'card' : 'cash';
 const expCur = e => e.cur === 'TWD' ? 'TWD' : LOCAL;
@@ -902,7 +904,7 @@ function expFormCard() {
     <div class="sub" id="ef-conv">${expConvText()}</div>
     <label>品項</label><input id="ef-title" value="${esc(f.title)}" placeholder="例：午餐">
     <label>類別</label>
-    <div class="catchips">${CATS.map(c => `<button type="button" class="chip ${f.cat === c ? 'on' : ''}" data-act="efset" data-k="cat" data-v="${c}">${c}</button>`).join('')}</div>
+    <div class="catchips">${(CATS.includes(f.cat) ? CATS : [...CATS, f.cat]).map(c => `<button type="button" class="chip ${f.cat === c ? 'on' : ''}" data-act="efset" data-k="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <label>日期</label><select id="ef-date">${dayOpts}</select>
     <div class="btns">
       ${editing ? '<button class="btn ghost" data-act="efcancel">取消編輯</button>' : ''}
@@ -936,7 +938,7 @@ function moneyPage() {
   };
   const byDate = {};
   expenses.slice().sort((x, y) => y.date.localeCompare(x.date) || ((+y.updated || 0) - (+x.updated || 0))).forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
-  const byCat = CATS.map(c => [c, sum(expenses.filter(e => e.cat === c), expTWD)]).filter(([, v]) => v);
+  const byCat = catsOf(expenses).map(c => [c, sum(expenses.filter(e => e.cat === c), expTWD)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
   const del = delOn('exp');
   return `${syncBadge()}
   <div class="card">
@@ -944,7 +946,7 @@ function moneyPage() {
     <div class="big">${twd(totalTWD)}</div>
     ${expenses.length ? `${DOMESTIC ? '' : `<div class="meta">${esc(CUR.name)} ${loc(localPart)}　台幣 ${twd(twdPart)}</div>`}
     <div class="meta">${[payLine('cash'), payLine('card')].filter(Boolean).join('　/　')}</div>` : ''}
-    ${byCat.length ? `<div class="meta">${byCat.map(([c, v]) => `${c} ${twd(v)}`).join('　')}</div>` : ''}
+    ${byCat.length ? `<div class="catsum">${byCat.map(([c, v]) => `<div class="catrow"><span>${esc(c)}</span><div class="bar"><div style="width:${Math.max(2, Math.round(v / totalTWD * 100))}%"></div></div><span class="n">${twd(v)} <span class="sub">${Math.round(v / totalTWD * 100)}%</span></span></div>`).join('')}</div>` : ''}
   </div>
   ${del ? '' : expFormCard()}
   ${DOMESTIC ? '' : `<div class="card">
@@ -1027,7 +1029,7 @@ function reportHTML() {
   const list = expSorted(), sum = l => l.reduce((t, e) => t + expTWD(e), 0), sumL = l => l.reduce((t, e) => t + expLocal(e), 0);
   const cols = l => `<td class="n">${l.length}</td>${DOMESTIC ? '' : `<td class="n">${loc(sumL(l))}</td>`}<td class="n">${twd(sum(l))}</td>`;
   const table = (name, groups) => `<table><thead><tr><th>${name}</th><th class="n">筆數</th>${DOMESTIC ? '' : `<th class="n">${esc(CUR.name)}</th>`}<th class="n">台幣</th></tr></thead><tbody>${groups.filter(([, l]) => l.length).map(([n, l]) => `<tr><td>${esc(n)}</td>${cols(l)}</tr>`).join('')}</tbody></table>`;
-  const dates = [...new Set(list.map(e => e.date))], cats = [...new Set([...CATS, ...list.map(e => e.cat)])];
+  const dates = [...new Set(list.map(e => e.date))], cats = catsOf(list);
   return `<section class="report">
     <h1>${esc(CONFIG.appName)} 花費總結</h1>
     <div class="s">${CONFIG.start.replace(/-/g, '/')} – ${CONFIG.end.replace(/-/g, '/')}${me ? '・' + esc(memberName(me)) : ''}・共 ${list.length} 筆</div>

@@ -1,5 +1,5 @@
 // 改了任何檔案後，把版本號 +1，手機才會更新快取
-const VERSION = 'v1';
+const VERSION = 'v2';
 // 快取名稱加上網址路徑，同一個 github.io 網域下的其他網站才不會互相清掉
 const PREFIX = 'trip:' + new URL(self.registration.scope).pathname + ':';
 const CACHE = PREFIX + VERSION;

@@ -80,7 +80,12 @@ h3 { margin: 0 0 12px; font-size: 17px; }
 label { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 16px; background: var(--field); color: var(--text); font-family: inherit; }
 textarea { min-height: 70px; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+/* iPhone 的日期、時間欄位有自己的最小寬度，會撐出格子和隔壁重疊，所以改用一般輸入框的樣子 */
+input { min-width: 0; }
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; min-height: 44px; padding: 10px 8px; }
+input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+@media (max-width: 374px) { .row2:has(input[type="date"]) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .btns { display: flex; gap: 8px; margin-top: 16px; }
 .btns .btn { flex: 1; }
 
@@ -239,3 +244,10 @@ h2.plh .sub { font-weight: 400; }
 .mf .btn { flex: none; }
 .warn { color: var(--warn); }
 [data-act="stayedit"], [data-act="jedit"] { cursor: pointer; }
+
+/* 花費：類別統計 */
+.catsum { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+.catrow { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+.catrow .bar { height: 8px; border-radius: 4px; background: var(--pri-soft); overflow: hidden; }
+.catrow .bar div { height: 100%; background: var(--pri); }
+.catrow .n { text-align: right; white-space: nowrap; }
